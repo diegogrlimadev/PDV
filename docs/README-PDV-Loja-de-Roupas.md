@@ -15,7 +15,7 @@ Quatro características do negócio definem o projeto inteiro:
 
 - O sistema é vendido como produto, com uma instalação por cliente. Não é um SaaS.
 - A primeira instalação atende uma loja e roda em uma VPS.
-- As tabelas principais mantêm `tenant_id` para não travar uma mudança futura.
+- Cada instalação atende uma única loja, então o banco não separa os dados por loja.
 
 ---
 
@@ -338,22 +338,21 @@ PK é chave primária e FK é chave estrangeira. Todas as PKs são UUID. Valores
 
 | Tabela | Campos |
 |---|---|
-| `tenant` | id, cnpj (único), razao_social, nome_fantasia, regime_tributario, ativo |
-| `configuracao` | tenant_id (PK, FK), desconto_maximo, prazo_troca_dias, validade_vale_dias, max_parcelas, permite_venda_sem_saldo |
-| `usuario` | id, tenant_id (FK), nome, email, senha_hash, pin_hash, perfil, recebe_comissao, percentual_comissao, ativo |
-| `terminal` | id, tenant_id (FK), nome, identificador, ativo |
+| `configuracao` | id, cnpj (único), razao_social, nome_fantasia, regime_tributario, desconto_maximo, prazo_troca_dias, validade_vale_dias, max_parcelas, permite_venda_sem_saldo |
+| `usuario` | id, nome, email, senha_hash, pin_hash, perfil, recebe_comissao, percentual_comissao, ativo |
+| `terminal` | id, nome, identificador, ativo |
 
 #### Produtos
 
 | Tabela | Campos |
 |---|---|
-| `categoria` | id, tenant_id (FK), nome |
-| `colecao` | id, tenant_id (FK), nome, inicio, fim |
-| `grade` | id, tenant_id (FK), nome |
+| `categoria` | id, nome |
+| `colecao` | id, nome, inicio, fim |
+| `grade` | id, nome |
 | `tamanho` | id, grade_id (FK), nome, ordem |
-| `cor` | id, tenant_id (FK), nome, sigla, hexadecimal |
-| `produto` | id, tenant_id (FK), categoria_id (FK), colecao_id (FK, opcional), grade_id (FK), referencia, nome, marca, composicao, preco_custo, preco_venda, ncm, cest, cfop, situacao_tributaria, aliquota_icms, ativo |
-| `produto_variacao` | id, tenant_id (FK), produto_id (FK), cor_id (FK), tamanho_id (FK), sku, codigo_barras, preco_venda (opcional), estoque_minimo, ativo |
+| `cor` | id, nome, sigla, hexadecimal |
+| `produto` | id, categoria_id (FK), colecao_id (FK, opcional), grade_id (FK), referencia, nome, marca, composicao, preco_custo, preco_venda, ncm, cest, cfop, situacao_tributaria, aliquota_icms, ativo |
+| `produto_variacao` | id, produto_id (FK), cor_id (FK), tamanho_id (FK), sku, codigo_barras, preco_venda (opcional), estoque_minimo, ativo |
 | `produto_foto` | id, produto_id (FK), cor_id (FK, opcional), url, ordem |
 
 O campo `ordem` do tamanho garante a sequência PP, P, M, G, GG na tela. Em ordem alfabética, ela sairia errada.
@@ -363,7 +362,7 @@ O campo `ordem` do tamanho garante a sequência PP, P, M, G, GG na tela. Em orde
 | Tabela | Campos |
 |---|---|
 | `saldo_estoque` | variacao_id (PK, FK), quantidade, atualizado_em |
-| `estoque_movimentacao` | id, tenant_id (FK), variacao_id (FK), tipo, quantidade (com sinal), venda_item_id (FK, opcional), troca_item_id (FK, opcional), usuario_id (FK), motivo, criado_em |
+| `estoque_movimentacao` | id, variacao_id (FK), tipo, quantidade (com sinal), venda_item_id (FK, opcional), troca_item_id (FK, opcional), usuario_id (FK), motivo, criado_em |
 
 Tipos: `ENTRADA`, `VENDA`, `CANCELAMENTO`, `TROCA`, `AJUSTE`, `INVENTARIO`.
 
@@ -371,10 +370,10 @@ Tipos: `ENTRADA`, `VENDA`, `CANCELAMENTO`, `TROCA`, `AJUSTE`, `INVENTARIO`.
 
 | Tabela | Campos |
 |---|---|
-| `caixa` | id, tenant_id (FK), terminal_id (FK), usuario_id (FK), status, fundo_inicial, valor_esperado, valor_contado, diferenca, aberto_em, fechado_em |
+| `caixa` | id, terminal_id (FK), usuario_id (FK), status, fundo_inicial, valor_esperado, valor_contado, diferenca, aberto_em, fechado_em |
 | `movimento_caixa` | id, caixa_id (FK), tipo, valor, motivo, usuario_id (FK), criado_em |
-| `cliente` | id, tenant_id (FK), nome, cpf, telefone |
-| `venda` | id, tenant_id (FK), numero, caixa_id (FK), operador_id (FK), vendedor_id (FK), cliente_id (FK, opcional), status, subtotal, desconto_total, total, codigo_troca, idempotency_key, finalizada_em, cancelada_em, cancelada_por (FK), motivo_cancelamento |
+| `cliente` | id, nome, cpf, telefone |
+| `venda` | id, numero, caixa_id (FK), operador_id (FK), vendedor_id (FK), cliente_id (FK, opcional), status, subtotal, desconto_total, total, codigo_troca, idempotency_key, finalizada_em, cancelada_em, cancelada_por (FK), motivo_cancelamento |
 | `venda_item` | id, venda_id (FK), variacao_id (FK), nome_produto, nome_cor, nome_tamanho, sku, quantidade, preco_unitario, desconto_item, desconto_rateado, total_liquido, ncm, cfop, aliquota_icms |
 | `pagamento` | id, venda_id (FK), forma, valor, troco, parcelas, status, nsu, txid_pix, criado_em |
 | `comissao` | id, venda_id (FK), troca_id (FK, opcional), vendedor_id (FK), base, percentual, valor (negativo no estorno), criado_em |
@@ -388,9 +387,9 @@ Tipos: `ENTRADA`, `VENDA`, `CANCELAMENTO`, `TROCA`, `AJUSTE`, `INVENTARIO`.
 
 | Tabela | Campos |
 |---|---|
-| `troca` | id, tenant_id (FK), venda_origem_id (FK), venda_nova_id (FK, opcional), usuario_id (FK), autorizado_por (FK, opcional), valor_credito, criado_em |
+| `troca` | id, venda_origem_id (FK), venda_nova_id (FK, opcional), usuario_id (FK), autorizado_por (FK, opcional), valor_credito, criado_em |
 | `troca_item` | id, troca_id (FK), venda_item_id (FK), quantidade, valor_credito, motivo, estado |
-| `vale_troca` | id, tenant_id (FK), troca_id (FK), codigo, valor_inicial, saldo, validade, status, criado_em |
+| `vale_troca` | id, troca_id (FK), codigo, valor_inicial, saldo, validade, status, criado_em |
 | `vale_troca_uso` | id, vale_troca_id (FK), pagamento_id (FK), valor, criado_em |
 
 - Motivo: `TAMANHO`, `GOSTO`, `PRESENTE`, `DEFEITO`.
@@ -400,21 +399,21 @@ Tipos: `ENTRADA`, `VENDA`, `CANCELAMENTO`, `TROCA`, `AJUSTE`, `INVENTARIO`.
 
 | Tabela | Campos |
 |---|---|
-| `auditoria` | id, tenant_id (FK), usuario_id (FK), acao, entidade, entidade_id, dados (JSONB), criado_em |
+| `auditoria` | id, usuario_id (FK), acao, entidade, entidade_id, dados (JSONB), criado_em |
 
 ### 6.5 Restrições e índices
 
 | Tabela | Regra |
 |---|---|
-| `usuario` | `(tenant_id, email)` único |
-| `produto` | `(tenant_id, referencia)` único |
+| `usuario` | `email` único |
+| `produto` | `referencia` único |
 | `produto_variacao` | `(produto_id, cor_id, tamanho_id)` único |
-| `produto_variacao` | `(tenant_id, sku)` e `(tenant_id, codigo_barras)` únicos |
+| `produto_variacao` | `sku` e `codigo_barras` únicos |
 | `caixa` | Só um caixa `ABERTO` por terminal (índice único parcial) |
-| `venda` | `(tenant_id, numero)`, `(tenant_id, codigo_troca)` e `(tenant_id, idempotency_key)` únicos |
-| `venda` | Índices em `(tenant_id, finalizada_em)` e `(vendedor_id, finalizada_em)` |
+| `venda` | `numero`, `codigo_troca` e `idempotency_key` únicos |
+| `venda` | Índices em `finalizada_em` e `(vendedor_id, finalizada_em)` |
 | `estoque_movimentacao` | Índice em `(variacao_id, criado_em)` |
-| `vale_troca` | `(tenant_id, codigo)` único e `saldo >= 0` |
+| `vale_troca` | `codigo` único e `saldo >= 0` |
 
 ---
 
@@ -452,7 +451,6 @@ Se a calça custasse R$ 150,00, o cliente receberia um vale-troca de R$ 30,00.
 8. O uso do vale-troca também trava a linha, para o mesmo vale não ser usado duas vezes.
 9. No rateio do desconto, os centavos que sobram vão para o último item.
 10. Ações sensíveis geram auditoria.
-11. Consultas filtram por `tenant_id`.
 
 ---
 
