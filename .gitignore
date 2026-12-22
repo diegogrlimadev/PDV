@@ -1,0 +1,43 @@
+# Monorepo PDV (frontend Angular + backend Spring Boot + docs)
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Frontend (Angular / Node)
+node_modules/
+dist/
+.angular/
+out-tsc/
+npm-debug.log*
+yarn-error.log*
+coverage/
+
+# Backend (Spring Boot / Maven)
+target/
+HELP.md
+!.mvn/wrapper/maven-wrapper.properties
+
+# IDEs e editores
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+.sts4-cache/
+
+# Configuração local do Claude Code
+.claude/settings.local.json
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
