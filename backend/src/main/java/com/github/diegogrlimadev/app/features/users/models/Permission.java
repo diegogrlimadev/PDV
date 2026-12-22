@@ -1,0 +1,19 @@
+package com.github.diegogrlimadev.app.features.users.models;
+
+/** Ações da tabela "Perfis e permissões" (seção 3 do README do PDV). */
+public enum Permission {
+    OPEN_AND_CLOSE_CASH_REGISTER,
+    SELL_AND_RECEIVE_PAYMENT,
+    REMOVE_ITEM_BEFORE_CHECKOUT,
+    DISCOUNT_WITHIN_LIMIT,
+    DISCOUNT_ABOVE_LIMIT,
+    EXCHANGE_WITHIN_PERIOD,
+    EXCHANGE_AFTER_PERIOD,
+    CANCEL_COMPLETED_SALE,
+    CASH_WITHDRAWAL_AND_SUPPLY,
+    MANAGE_PRODUCTS_AND_PRICES,
+    ADJUST_STOCK,
+    VIEW_REPORTS_AND_COMMISSIONS,
+    MANAGE_USERS,
+    CONFIGURE_STORE
+}
