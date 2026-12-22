@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "security-reviewer": {
+      "commit": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "computedHash": "9c00e191a50974369e26091abfd5d291fe9ee5ea6c3d59fa89fb62612c25207f",
+      "skillPath": "plugin/skills/security-reviewer/SKILL.md",
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
