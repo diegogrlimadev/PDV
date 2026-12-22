@@ -1,0 +1,41 @@
+services:
+  postgres:
+    build:
+      context: ./postgres
+    image: pdv-postgres
+    container_name: pdv-postgres
+    env_file:
+      - .env
+    ports:
+      # Publicado só em localhost, para ferramentas de desenvolvimento.
+      # Em produção, remova esta linha para o banco ficar só na rede Docker.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pdv-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+    image: pdv-backend
+    container_name: pdv-backend
+    env_file:
+      - .env
+    environment:
+      # Dentro da rede do Compose, o banco é acessado pelo nome do serviço
+      DB_HOST: postgres
+      DB_PORT: 5432
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pdv-pgdata:
