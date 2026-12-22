@@ -1,9 +1,25 @@
-import { Component, computed, signal } from '@angular/core';
-import { email, form, FormField, required, submit } from '@angular/forms/signals';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
+import { email, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
 
 export type AbaLogin = 'pin' | 'credenciais';
 
 export const TAMANHO_PIN = 4;
+
+export function mensagemDeErroDeLogin(erro: unknown): string {
+  if (erro instanceof HttpErrorResponse) {
+    if (erro.status === 401) {
+      return 'E-mail ou senha incorretos.';
+    }
+    if (erro.status === 0) {
+      return 'Não foi possível conectar ao servidor. Verifique a conexão.';
+    }
+  }
+  return 'Não foi possível entrar. Tente novamente.';
+}
 
 export function saudacaoPara(hora: number): string {
   if (hora < 12) {
@@ -22,6 +38,9 @@ export function saudacaoPara(hora: number): string {
   host: { '(document:keydown)': 'aoTeclar($event)' },
 })
 export class Login {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
   protected readonly caixa = 'Caixa 1';
   protected readonly saudacao = saudacaoPara(new Date().getHours());
   protected readonly tamanhoPin = TAMANHO_PIN;
@@ -39,14 +58,21 @@ export class Login {
     required(campo.operador, { message: 'Escolha quem vai operar.' });
   });
 
-  protected readonly credenciaisForm = form(signal({ email: '', senha: '' }), (campo) => {
+  private readonly credenciais = signal({ email: '', senha: '' });
+  protected readonly enviando = signal(false);
+  protected readonly erroLogin = signal('');
+
+  protected readonly credenciaisForm = form(this.credenciais, (campo) => {
     required(campo.email, { message: 'Informe o e-mail.' });
     email(campo.email, { message: 'Informe um e-mail válido.' });
+    maxLength(campo.email, 100, { message: 'O e-mail deve ter até 100 caracteres.' });
     required(campo.senha, { message: 'Informe a senha.' });
+    maxLength(campo.senha, 72, { message: 'A senha deve ter até 72 caracteres.' });
   });
 
   protected selecionarAba(aba: AbaLogin): void {
     this.aba.set(aba);
+    this.erroLogin.set('');
   }
 
   protected digitar(digito: string): void {
@@ -68,13 +94,28 @@ export class Login {
     if (!this.pinCompleto()) {
       return;
     }
-    // A autenticação será ligada à API do backend. O PIN nunca é registrado em log.
+    // O backend ainda não tem login por PIN. O PIN nunca é registrado em log.
   }
 
   protected entrarComCredenciais(evento: Event): void {
     evento.preventDefault();
+    if (this.enviando()) {
+      return;
+    }
     submit(this.credenciaisForm, async () => {
-      // A autenticação será ligada à API do backend.
+      this.enviando.set(true);
+      this.erroLogin.set('');
+      const { email, senha } = this.credenciais();
+      try {
+        await firstValueFrom(this.auth.login({ email, password: senha }));
+        await this.router.navigateByUrl('/vender');
+      } catch (erro) {
+        this.erroLogin.set(mensagemDeErroDeLogin(erro));
+        // Limpa a senha sem marcar o campo como tocado, para não mostrar "Informe a senha" junto do erro
+        this.credenciaisForm.senha().reset('');
+      } finally {
+        this.enviando.set(false);
+      }
     });
   }
 

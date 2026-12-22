@@ -193,11 +193,16 @@
             </p>
           }
 
+          @if (erroLogin()) {
+            <p class="mt-4 text-sm text-erro" role="alert">{{ erroLogin() }}</p>
+          }
+
           <button
             type="submit"
-            class="mt-6 min-h-12 w-full rounded-xs bg-preto px-4 text-xs font-bold tracking-wide text-branco uppercase"
+            class="mt-6 min-h-12 w-full rounded-xs bg-preto px-4 text-xs font-bold tracking-wide text-branco uppercase disabled:bg-vitrine disabled:text-apoio"
+            [disabled]="enviando()"
           >
-            Entrar
+            {{ enviando() ? 'Entrando…' : 'Entrar' }}
           </button>
         </form>
       }
