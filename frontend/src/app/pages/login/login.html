@@ -1,0 +1,206 @@
+<main class="grid min-h-dvh md:grid-cols-[65fr_35fr]">
+  <section
+    class="relative hidden overflow-hidden bg-fundo text-branco md:flex md:flex-col md:justify-between md:px-12 md:py-10 lg:px-16"
+    aria-labelledby="titulo-saudacao"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_45%,#2b2b2b_0%,#0b0b0b_62%)]"
+      aria-hidden="true"
+    ></div>
+
+    <img
+      src="images/moletom.webp"
+      alt=""
+      width="1299"
+      height="1211"
+      fetchpriority="high"
+      class="pointer-events-none absolute right-[-16%] bottom-[-8%] h-[96%] w-auto max-w-none mix-blend-lighten brightness-150 contrast-110 [mask-image:radial-gradient(ellipse_at_center,#000_46%,transparent_72%)] motion-safe:animate-aparecer"
+    />
+
+    <div
+      class="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#0b0b0b_0%,#0b0b0bd9_30%,transparent_60%),linear-gradient(0deg,#0b0b0b_0%,transparent_28%)]"
+      aria-hidden="true"
+    ></div>
+
+    <p class="relative z-10 font-display text-sm font-extrabold tracking-[0.2em] uppercase">
+      BENNER
+    </p>
+
+    <div class="relative z-10 max-w-md motion-safe:animate-aparecer">
+      <span class="mb-6 block h-0.5 w-12 bg-branco" aria-hidden="true"></span>
+      <h1
+        id="titulo-saudacao"
+        class="font-display text-5xl leading-[1.04] font-extrabold uppercase lg:text-6xl"
+      >
+        <span class="block">{{ saudacao }}</span>
+        <span class="block">Boas</span>
+        <span class="block">vendas.</span>
+      </h1>
+      <p class="mt-6 max-w-64 text-sm leading-snug text-branco/80">
+        {{ caixa }} fechado. Entre para abrir o turno.
+      </p>
+    </div>
+
+    <p class="relative z-10 text-xs text-branco/50">Ponto de venda</p>
+  </section>
+
+  <section class="flex flex-col justify-center bg-branco px-6 py-10 sm:px-10 md:px-8 lg:px-12">
+    <div class="mx-auto w-full max-w-sm">
+      <h2 class="font-display text-xl leading-tight font-extrabold uppercase">
+        Entrar no {{ caixa }}
+      </h2>
+
+      <div class="mt-5 grid grid-cols-2 gap-2" role="tablist" aria-label="Forma de entrada">
+        <button
+          type="button"
+          role="tab"
+          id="aba-pin"
+          aria-controls="painel-pin"
+          [attr.aria-selected]="aba() === 'pin'"
+          class="min-h-11 rounded-xs border border-preto px-2 text-xs font-bold tracking-wide uppercase"
+          [class]="aba() === 'pin' ? 'bg-preto text-branco' : 'bg-branco text-preto'"
+          (click)="selecionarAba('pin')"
+        >
+          PIN do caixa
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="aba-credenciais"
+          aria-controls="painel-credenciais"
+          [attr.aria-selected]="aba() === 'credenciais'"
+          class="min-h-11 rounded-xs border border-preto px-2 text-xs font-bold tracking-wide uppercase"
+          [class]="aba() === 'credenciais' ? 'bg-preto text-branco' : 'bg-branco text-preto'"
+          (click)="selecionarAba('credenciais')"
+        >
+          E-mail e senha
+        </button>
+      </div>
+
+      @if (aba() === 'pin') {
+        <form
+          id="painel-pin"
+          role="tabpanel"
+          aria-labelledby="aba-pin"
+          class="mt-5 motion-safe:animate-aparecer"
+          (submit)="entrarComPin($event)"
+        >
+          <label for="operador" class="block text-xs font-semibold">Quem vai operar</label>
+          <select
+            id="operador"
+            class="mt-1 min-h-11 w-full rounded-xs border border-preto/40 bg-branco px-3 text-sm transition-colors hover:border-preto focus:border-preto"
+            [formField]="pinForm.operador"
+          >
+            @for (nome of operadores; track nome) {
+              <option [value]="nome">{{ nome }}</option>
+            }
+          </select>
+
+          <div
+            class="my-6 flex justify-center gap-3"
+            role="img"
+            [attr.aria-label]="pin().length + ' de ' + tamanhoPin + ' dígitos digitados'"
+          >
+            @for (posicao of posicoesPin; track posicao) {
+              <span
+                class="size-3 rounded-full border border-preto transition duration-150"
+                [class.bg-preto]="posicao < pin().length"
+                [class.scale-125]="posicao < pin().length"
+              ></span>
+            }
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            @for (tecla of teclasNumericas; track tecla) {
+              <button
+                type="button"
+                class="min-h-12 rounded-xs border border-preto bg-branco text-xl font-semibold transition duration-100 hover:bg-painel active:scale-95 active:bg-preto active:text-branco"
+                (click)="digitar(tecla)"
+              >
+                {{ tecla }}
+              </button>
+            }
+            <button
+              type="button"
+              class="min-h-12 rounded-xs border border-preto bg-branco text-xs font-bold tracking-wide uppercase transition duration-100 hover:bg-painel active:scale-95 active:bg-preto active:text-branco"
+              (click)="limpar()"
+            >
+              Limpar
+            </button>
+            <button
+              type="button"
+              class="min-h-12 rounded-xs border border-preto bg-branco text-xl font-semibold transition duration-100 hover:bg-painel active:scale-95 active:bg-preto active:text-branco"
+              (click)="digitar('0')"
+            >
+              0
+            </button>
+            <button
+              type="button"
+              class="min-h-12 rounded-xs border border-preto bg-branco text-xs font-bold tracking-wide uppercase transition duration-100 hover:bg-painel active:scale-95 active:bg-preto active:text-branco"
+              (click)="apagar()"
+            >
+              Apagar
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="mt-4 min-h-12 w-full rounded-xs px-4 text-xs font-bold tracking-wide uppercase transition-colors duration-150"
+            [class]="pinCompleto() ? 'bg-preto text-branco' : 'bg-vitrine text-apoio'"
+            [disabled]="!pinCompleto()"
+          >
+            @if (pinCompleto()) {
+              Entrar
+            } @else {
+              Digite os {{ tamanhoPin }} números do PIN
+            }
+          </button>
+        </form>
+      } @else {
+        <form
+          id="painel-credenciais"
+          role="tabpanel"
+          aria-labelledby="aba-credenciais"
+          class="mt-5 motion-safe:animate-aparecer"
+          novalidate
+          (submit)="entrarComCredenciais($event)"
+        >
+          <label for="email" class="block text-xs font-semibold">E-mail</label>
+          <input
+            id="email"
+            type="email"
+            autocomplete="username"
+            class="mt-1 min-h-11 w-full rounded-xs border border-preto/40 bg-branco px-3 text-sm transition-colors hover:border-preto focus:border-preto"
+            [formField]="credenciaisForm.email"
+          />
+          @if (credenciaisForm.email().touched() && credenciaisForm.email().errors().length) {
+            <p class="mt-1 text-xs text-erro" role="alert">
+              {{ credenciaisForm.email().errors()[0].message }}
+            </p>
+          }
+
+          <label for="senha" class="mt-4 block text-xs font-semibold">Senha</label>
+          <input
+            id="senha"
+            type="password"
+            autocomplete="current-password"
+            class="mt-1 min-h-11 w-full rounded-xs border border-preto/40 bg-branco px-3 text-sm transition-colors hover:border-preto focus:border-preto"
+            [formField]="credenciaisForm.senha"
+          />
+          @if (credenciaisForm.senha().touched() && credenciaisForm.senha().errors().length) {
+            <p class="mt-1 text-xs text-erro" role="alert">
+              {{ credenciaisForm.senha().errors()[0].message }}
+            </p>
+          }
+
+          <button
+            type="submit"
+            class="mt-6 min-h-12 w-full rounded-xs bg-preto px-4 text-xs font-bold tracking-wide text-branco uppercase"
+          >
+            Entrar
+          </button>
+        </form>
+      }
+    </div>
+  </section>
+</main>
