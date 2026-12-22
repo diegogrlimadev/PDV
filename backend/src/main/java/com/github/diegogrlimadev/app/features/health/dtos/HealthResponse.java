@@ -1,4 +1,4 @@
-package com.github.diegogrlimadev.pdv.dtos;
+package com.github.diegogrlimadev.app.features.health.dtos;
 
 import java.time.Instant;
 

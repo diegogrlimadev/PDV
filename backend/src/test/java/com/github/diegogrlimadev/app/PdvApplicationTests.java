@@ -1,4 +1,4 @@
-package com.github.diegogrlimadev.pdv;
+package com.github.diegogrlimadev.app;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

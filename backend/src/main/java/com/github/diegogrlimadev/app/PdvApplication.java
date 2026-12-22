@@ -1,4 +1,4 @@
-package com.github.diegogrlimadev.pdv;
+package com.github.diegogrlimadev.app;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

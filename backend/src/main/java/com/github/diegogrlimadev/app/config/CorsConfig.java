@@ -1,4 +1,4 @@
-package com.github.diegogrlimadev.pdv.config;
+package com.github.diegogrlimadev.app.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
