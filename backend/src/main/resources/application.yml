@@ -9,3 +9,13 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:pdvdb}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+
+app:
+  security:
+    jwt:
+      # Mínimo de 32 caracteres; nunca versionar o valor
+      secret: ${JWT_SECRET}
+      access-token-ttl: 15m
+      refresh-token-ttl: 7d
+    cookie:
+      secure: ${COOKIE_SECURE:true}
