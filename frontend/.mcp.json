@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ngx-oneforall": {
+      "command": "npx",
+      "args": ["-y", "ngx-oneforall-mcp"]
+    }
+  }
+}
