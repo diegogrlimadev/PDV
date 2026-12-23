@@ -1,6 +1,8 @@
 spring:
   application:
     name: pdv
+  main:
+    banner-mode: off
   config:
     # Lê o .env da pasta onde a aplicação é iniciada (backend/).
     # É opcional: no Docker as variáveis vêm do Compose.
@@ -22,3 +24,7 @@ app:
       refresh-token-ttl: 7d
     cookie:
       secure: ${COOKIE_SECURE:true}
+logging:
+  level:
+    root: warn
+    com.github.diegogrlimadev.app: INFO
