@@ -1,13 +1,7 @@
 package com.github.diegogrlimadev.app.features.auth.services;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -25,6 +19,7 @@ import com.github.diegogrlimadev.app.features.auth.repositories.RefreshTokenRepo
 import com.github.diegogrlimadev.app.features.users.models.User;
 import com.github.diegogrlimadev.app.features.users.repositories.UserRepository;
 import com.github.diegogrlimadev.app.features.users.services.PasswordHasher;
+import com.github.diegogrlimadev.app.shared.TokenHashes;
 
 @Service
 public class AuthService {
@@ -38,7 +33,6 @@ public class AuthService {
     private final PasswordHasher passwordHasher;
     private final TokenService tokenService;
     private final Duration refreshTokenTtl;
-    private final SecureRandom random = new SecureRandom();
     // Conferido quando o e-mail não existe, para o tempo de resposta não revelar isso
     private final String dummyHash;
 
@@ -79,7 +73,7 @@ public class AuthService {
         if (rawToken == null) {
             throw new InvalidCredentialsException(INVALID_SESSION);
         }
-        RefreshToken token = refreshTokenRepository.findByTokenHash(sha256(rawToken))
+        RefreshToken token = refreshTokenRepository.findByTokenHash(TokenHashes.sha256(rawToken))
                 .orElseThrow(() -> new InvalidCredentialsException(INVALID_SESSION));
         Instant now = Instant.now();
 
@@ -98,7 +92,7 @@ public class AuthService {
     @Transactional
     public void logout(String rawToken) {
         if (rawToken != null) {
-            refreshTokenRepository.deleteByTokenHash(sha256(rawToken));
+            refreshTokenRepository.deleteByTokenHash(TokenHashes.sha256(rawToken));
         }
     }
 
@@ -111,21 +105,9 @@ public class AuthService {
     }
 
     private AuthResult issueTokens(User user) {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        String refreshToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-
-        refreshTokenRepository.save(
-                new RefreshToken(user, sha256(refreshToken), Instant.now().plus(refreshTokenTtl)));
+        String refreshToken = TokenHashes.newToken();
+        refreshTokenRepository.save(new RefreshToken(
+                user, TokenHashes.sha256(refreshToken), Instant.now().plus(refreshTokenTtl)));
         return new AuthResult(tokenService.createAccessToken(user), refreshToken, UserResponse.from(user));
-    }
-
-    private static String sha256(String value) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }
