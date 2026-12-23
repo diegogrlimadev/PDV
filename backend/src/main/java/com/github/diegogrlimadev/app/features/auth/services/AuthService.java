@@ -3,6 +3,7 @@ package com.github.diegogrlimadev.app.features.auth.services;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -11,6 +12,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.github.diegogrlimadev.app.features.audit.models.AuditAction;
+import com.github.diegogrlimadev.app.features.audit.services.AuditService;
 import com.github.diegogrlimadev.app.features.auth.dtos.AuthResult;
 import com.github.diegogrlimadev.app.features.auth.dtos.UserResponse;
 import com.github.diegogrlimadev.app.features.auth.exceptions.InvalidCredentialsException;
@@ -33,6 +36,7 @@ public class AuthService {
     private final PasswordHasher passwordHasher;
     private final TokenService tokenService;
     private final Duration refreshTokenTtl;
+    private final AuditService auditService;
     // Conferido quando o e-mail não existe, para o tempo de resposta não revelar isso
     private final String dummyHash;
 
@@ -41,23 +45,29 @@ public class AuthService {
             RefreshTokenRepository refreshTokenRepository,
             PasswordHasher passwordHasher,
             TokenService tokenService,
+            AuditService auditService,
             @Value("${app.security.jwt.refresh-token-ttl}") Duration refreshTokenTtl) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordHasher = passwordHasher;
         this.tokenService = tokenService;
+        this.auditService = auditService;
         this.refreshTokenTtl = refreshTokenTtl;
         this.dummyHash = passwordHasher.hash(UUID.randomUUID().toString());
     }
 
-    @Transactional
+    // noRollbackFor: a falha precisa ficar registrada na auditoria
+    @Transactional(noRollbackFor = InvalidCredentialsException.class)
     public AuthResult login(String email, String password) {
-        User user = userRepository.findByEmail(email.strip().toLowerCase(Locale.ROOT)).orElse(null);
+        String normalizedEmail = email.strip().toLowerCase(Locale.ROOT);
+        User user = userRepository.findByEmail(normalizedEmail).orElse(null);
         String hash = user == null || user.getPasswordHash() == null ? dummyHash : user.getPasswordHash();
         boolean passwordMatches = passwordHasher.matches(password, hash);
 
         if (user == null || !user.isActive() || !passwordMatches) {
             log.warn("Falha de login");
+            UUID userId = user == null ? null : user.getId();
+            auditService.record(userId, AuditAction.LOGIN_FAILED, "users", userId, Map.of("email", normalizedEmail));
             throw new InvalidCredentialsException(INVALID_LOGIN);
         }
         return issueTokens(user);
@@ -79,7 +89,9 @@ public class AuthService {
 
         if (token.isRevoked()) {
             log.warn("Refresh token reutilizado: sessões do usuário revogadas");
-            refreshTokenRepository.revokeAllByUserId(token.getUser().getId(), now);
+            UUID userId = token.getUser().getId();
+            refreshTokenRepository.revokeAllByUserId(userId, now);
+            auditService.record(userId, AuditAction.REFRESH_TOKEN_REUSED, "users", userId, Map.of());
             throw new InvalidCredentialsException(INVALID_SESSION);
         }
         if (token.isExpired(now) || !token.getUser().isActive()) {
