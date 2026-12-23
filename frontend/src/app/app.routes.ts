@@ -10,17 +10,17 @@ export const routes: Routes = [
   {
     path: 'vender',
     title: 'Vender',
-    loadComponent: () => import('./pages/vender/vender').then((m) => m.Vender),
+    loadComponent: () => import('./pages/sell/sell').then((m) => m.Sell),
   },
   {
     path: 'convite',
     title: 'Criar acesso',
-    loadComponent: () => import('./pages/convite/convite').then((m) => m.Convite),
+    loadComponent: () => import('./pages/accept-invitation/accept-invitation').then((m) => m.AcceptInvitation),
   },
   {
     path: 'equipe',
     title: 'Equipe',
-    loadComponent: () => import('./pages/equipe/equipe').then((m) => m.Equipe),
+    loadComponent: () => import('./pages/team/team').then((m) => m.Team),
   },
   { path: '**', redirectTo: 'login' },
 ];

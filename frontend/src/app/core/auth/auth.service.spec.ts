@@ -19,7 +19,7 @@ describe('AuthService', () => {
 
   afterEach(() => http.verify());
 
-  it('faz POST em /api/v1/auth/login com e-mail e senha e guarda o usuário', () => {
+  it('posts email and password to /api/v1/auth/login and stores the user', () => {
     service.login({ email: 'diego@loja.com', password: 'segredo' }).subscribe();
 
     const req = http.expectOne('/api/v1/auth/login');
@@ -31,7 +31,7 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBe(true);
   });
 
-  it('não guarda usuário quando o login falha', () => {
+  it('does not store the user when login fails', () => {
     service.login({ email: 'a@b.com', password: 'x' }).subscribe({ error: () => undefined });
 
     http.expectOne('/api/v1/auth/login').flush(null, { status: 401, statusText: 'Unauthorized' });
@@ -39,7 +39,7 @@ describe('AuthService', () => {
     expect(service.currentUser()).toBeNull();
   });
 
-  it('faz POST em /api/v1/auth/refresh e atualiza o usuário', () => {
+  it('posts to /api/v1/auth/refresh and updates the user', () => {
     service.refresh().subscribe();
 
     const req = http.expectOne('/api/v1/auth/refresh');
@@ -49,7 +49,7 @@ describe('AuthService', () => {
     expect(service.currentUser()).toEqual(admin);
   });
 
-  it('faz POST em /api/v1/auth/logout e limpa o usuário', () => {
+  it('posts to /api/v1/auth/logout and clears the user', () => {
     service.me().subscribe();
     http.expectOne('/api/v1/auth/me').flush(admin);
     expect(service.isAuthenticated()).toBe(true);
@@ -62,7 +62,7 @@ describe('AuthService', () => {
     expect(service.currentUser()).toBeNull();
   });
 
-  it('limpa o usuário mesmo se o logout falhar no servidor', () => {
+  it('clears the user even when the server logout fails', () => {
     service.me().subscribe();
     http.expectOne('/api/v1/auth/me').flush(admin);
 
@@ -72,7 +72,7 @@ describe('AuthService', () => {
     expect(service.currentUser()).toBeNull();
   });
 
-  it('faz GET em /api/v1/auth/me', () => {
+  it('gets /api/v1/auth/me', () => {
     service.me().subscribe();
 
     const req = http.expectOne('/api/v1/auth/me');
@@ -82,27 +82,27 @@ describe('AuthService', () => {
     expect(service.currentUser()).toEqual(admin);
   });
 
-  it('restoreSession renova o token quando /me responde 401', () => {
-    let resultado: AuthUser | undefined;
-    service.restoreSession().subscribe((u) => (resultado = u));
+  it('restoreSession refreshes the token when /me returns 401', () => {
+    let result: AuthUser | undefined;
+    service.restoreSession().subscribe((u) => (result = u));
 
     http.expectOne('/api/v1/auth/me').flush(null, { status: 401, statusText: 'Unauthorized' });
     http.expectOne('/api/v1/auth/refresh').flush(admin);
 
-    expect(resultado).toEqual(admin);
+    expect(result).toEqual(admin);
     expect(service.currentUser()).toEqual(admin);
   });
 
-  it('restoreSession falha e limpa a sessão se o refresh também der 401', () => {
-    let falhou = false;
-    service.restoreSession().subscribe({ error: () => (falhou = true) });
+  it('restoreSession fails and clears the session when refresh also returns 401', () => {
+    let failed = false;
+    service.restoreSession().subscribe({ error: () => (failed = true) });
 
     http.expectOne('/api/v1/auth/me').flush(null, { status: 401, statusText: 'Unauthorized' });
     http
       .expectOne('/api/v1/auth/refresh')
       .flush(null, { status: 401, statusText: 'Unauthorized' });
 
-    expect(falhou).toBe(true);
+    expect(failed).toBe(true);
     expect(service.currentUser()).toBeNull();
   });
 });

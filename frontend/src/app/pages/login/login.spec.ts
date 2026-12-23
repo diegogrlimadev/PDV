@@ -2,27 +2,27 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { Login, mensagemDeErroDeLogin, saudacaoPara } from './login';
+import { Login, loginErrorMessage } from './login';
 
 describe('Login', () => {
   let fixture: ComponentFixture<Login>;
-  let pagina: HTMLElement;
+  let page: HTMLElement;
 
-  const botaoTecla = (texto: string): HTMLButtonElement => {
-    const botoes = Array.from(pagina.querySelectorAll<HTMLButtonElement>('button[type="button"]'));
-    const botao = botoes.find((b) => b.textContent?.trim() === texto);
-    if (!botao) {
-      throw new Error(`Botão "${texto}" não encontrado`);
+  const keyButton = (text: string): HTMLButtonElement => {
+    const buttons = Array.from(page.querySelectorAll<HTMLButtonElement>('button[type="button"]'));
+    const button = buttons.find((b) => b.textContent?.trim() === text);
+    if (!button) {
+      throw new Error(`Botão "${text}" não encontrado`);
     }
-    return botao;
+    return button;
   };
 
-  const botaoEntrar = (): HTMLButtonElement =>
-    pagina.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const submitButton = (): HTMLButtonElement =>
+    page.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 
-  const digitar = async (digitos: string): Promise<void> => {
-    for (const digito of digitos) {
-      botaoTecla(digito).click();
+  const enterDigit = async (digits: string): Promise<void> => {
+    for (const digit of digits) {
+      keyButton(digit).click();
     }
     fixture.detectChanges();
     await fixture.whenStable();
@@ -34,87 +34,96 @@ describe('Login', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     fixture = TestBed.createComponent(Login);
-    pagina = fixture.nativeElement as HTMLElement;
+    page = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
     await fixture.whenStable();
   });
 
-  it('abre na aba do PIN com o botão de entrada bloqueado', () => {
-    expect(pagina.querySelector('h2')?.textContent).toContain('Entrar no Caixa 1');
-    expect(botaoEntrar().disabled).toBe(true);
-    expect(botaoEntrar().textContent).toContain('Digite os 4 números do PIN');
+  it('announces the store and system launch', () => {
+    expect(page.querySelector('h1')?.textContent?.trim()).toBe(
+      'Hoje começa a\u00a0nossa história.',
+    );
+    expect(page.querySelector('h1 + p')?.textContent).toContain(
+      'Inauguração da loja e do novo ponto de venda.',
+    );
   });
 
-  it('libera a entrada só com os 4 dígitos do PIN', async () => {
-    await digitar('123');
-    expect(botaoEntrar().disabled).toBe(true);
-
-    await digitar('4');
-    expect(botaoEntrar().disabled).toBe(false);
-    expect(botaoEntrar().textContent?.trim()).toBe('Entrar');
+  it('opens on the PIN tab with the submit button disabled', () => {
+    expect(page.querySelector('h2')?.textContent).toContain('Entrar no Caixa 1');
+    expect(submitButton().disabled).toBe(true);
+    expect(submitButton().textContent).toContain('Digite os 4 números do PIN');
   });
 
-  it('não aceita mais de 4 dígitos', async () => {
-    await digitar('123456');
-    const preenchidos = pagina.querySelectorAll('span.bg-preto');
-    expect(preenchidos.length).toBe(4);
+  it('enables submit only after all 4 PIN digits', async () => {
+    await enterDigit('123');
+    expect(submitButton().disabled).toBe(true);
+
+    await enterDigit('4');
+    expect(submitButton().disabled).toBe(false);
+    expect(submitButton().textContent?.trim()).toBe('Entrar');
   });
 
-  it('apaga o último dígito e limpa tudo', async () => {
-    await digitar('123');
-    botaoTecla('Apagar').click();
+  it('does not accept more than 4 digits', async () => {
+    await enterDigit('123456');
+    const filled = page.querySelectorAll('span.bg-ink');
+    expect(filled.length).toBe(4);
+  });
+
+  it('deletes the last digit and clears all digits', async () => {
+    await enterDigit('123');
+    keyButton('Apagar').click();
     fixture.detectChanges();
-    expect(pagina.querySelectorAll('span.bg-preto').length).toBe(2);
+    expect(page.querySelectorAll('span.bg-ink').length).toBe(2);
 
-    botaoTecla('Limpar').click();
+    keyButton('Limpar').click();
     fixture.detectChanges();
-    expect(pagina.querySelectorAll('span.bg-preto').length).toBe(0);
+    expect(page.querySelectorAll('span.bg-ink').length).toBe(0);
   });
 
-  it('aceita o PIN digitado no teclado físico', async () => {
-    for (const tecla of ['1', '2', '3', '4']) {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: tecla }));
+  it('accepts the PIN typed on a physical keyboard', async () => {
+    for (const key of ['1', '2', '3', '4']) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key }));
     }
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(botaoEntrar().disabled).toBe(false);
+    expect(submitButton().disabled).toBe(false);
   });
 
-  it('mostra e-mail e senha ao trocar de aba e avisa campos vazios', async () => {
-    const abas = pagina.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-    abas[1].click();
+  it('shows email and password after switching tabs and reports empty fields', async () => {
+    const tabs = page.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs[1].click();
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(pagina.querySelector('#email')).not.toBeNull();
-    expect(pagina.querySelector('#senha')).not.toBeNull();
-    expect(pagina.querySelector('#operador')).toBeNull();
+    expect(page.querySelector('#email')).not.toBeNull();
+    expect(page.querySelector('#password')).not.toBeNull();
+    expect(page.querySelector('#operator')).toBeNull();
 
-    pagina.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(pagina.textContent).toContain('Informe o e-mail.');
-    expect(pagina.textContent).toContain('Informe a senha.');
+    expect(page.textContent).toContain('Informe o e-mail.');
+    expect(page.textContent).toContain('Informe a senha.');
   });
 });
 
-describe('Login com e-mail e senha', () => {
+describe('Login with email and password', () => {
   let fixture: ComponentFixture<Login>;
-  let pagina: HTMLElement;
+  let page: HTMLElement;
   let http: HttpTestingController;
 
-  const preencher = async (id: string, valor: string): Promise<void> => {
-    const campo = pagina.querySelector<HTMLInputElement>(id)!;
-    campo.value = valor;
-    campo.dispatchEvent(new Event('input'));
+  const fill = async (id: string, value: string): Promise<void> => {
+    const field = page.querySelector<HTMLInputElement>(id)!;
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     await fixture.whenStable();
   };
 
-  const enviar = async (): Promise<void> => {
-    pagina.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+  const submitForm = async (): Promise<void> => {
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
     await fixture.whenStable();
   };
@@ -125,58 +134,48 @@ describe('Login com e-mail e senha', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     fixture = TestBed.createComponent(Login);
-    pagina = fixture.nativeElement as HTMLElement;
+    page = fixture.nativeElement as HTMLElement;
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    pagina.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1].click();
+    page.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1].click();
     fixture.detectChanges();
     await fixture.whenStable();
-    await preencher('#email', 'diego@loja.com');
-    await preencher('#senha', 'segredo');
+    await fill('#email', 'diego@loja.com');
+    await fill('#password', 'segredo');
   });
 
   afterEach(() => http.verify());
 
-  it('envia e-mail e senha para POST /api/v1/auth/login e vai para a tela de venda', async () => {
-    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+  it('posts email and password to /api/v1/auth/login and navigates to the sell page', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
-    await enviar();
+    await submitForm();
     const req = http.expectOne('/api/v1/auth/login');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ email: 'diego@loja.com', password: 'segredo' });
     req.flush({ id: '1', name: 'Diego', email: 'diego@loja.com', role: 'ADMIN' });
     await fixture.whenStable();
 
-    expect(navegar).toHaveBeenCalledWith('/vender');
+    expect(navigate).toHaveBeenCalledWith('/vender');
   });
 
-  it('mostra erro e limpa a senha quando as credenciais estão erradas', async () => {
-    await enviar();
-    http
-      .expectOne('/api/v1/auth/login')
-      .flush(null, { status: 401, statusText: 'Unauthorized' });
+  it('shows an error and clears the password when credentials are wrong', async () => {
+    await submitForm();
+    http.expectOne('/api/v1/auth/login').flush(null, { status: 401, statusText: 'Unauthorized' });
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain(
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
       'E-mail ou senha incorretos.',
     );
-    expect(pagina.querySelector<HTMLInputElement>('#senha')!.value).toBe('');
+    expect(page.querySelector<HTMLInputElement>('#password')!.value).toBe('');
   });
 });
 
-describe('mensagemDeErroDeLogin', () => {
-  it('traduz os erros mais comuns', () => {
-    expect(mensagemDeErroDeLogin(new HttpErrorResponse({ status: 401 }))).toContain('incorretos');
-    expect(mensagemDeErroDeLogin(new HttpErrorResponse({ status: 0 }))).toContain('conectar');
-    expect(mensagemDeErroDeLogin(new Error('x'))).toContain('Tente novamente');
-  });
-});
-
-describe('saudacaoPara', () => {
-  it('muda conforme a hora do dia', () => {
-    expect(saudacaoPara(9)).toBe('Bom dia.');
-    expect(saudacaoPara(14)).toBe('Boa tarde.');
-    expect(saudacaoPara(20)).toBe('Boa noite.');
+describe('loginErrorMessage', () => {
+  it('maps the most common errors', () => {
+    expect(loginErrorMessage(new HttpErrorResponse({ status: 401 }))).toContain('incorretos');
+    expect(loginErrorMessage(new HttpErrorResponse({ status: 0 }))).toContain('conectar');
+    expect(loginErrorMessage(new Error('x'))).toContain('Tente novamente');
   });
 });

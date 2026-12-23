@@ -5,134 +5,128 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 
-export type AbaLogin = 'pin' | 'credenciais';
+export type LoginTab = 'pin' | 'credentials';
 
-export const TAMANHO_PIN = 4;
+export const PIN_LENGTH = 4;
 
-export function mensagemDeErroDeLogin(erro: unknown): string {
-  if (erro instanceof HttpErrorResponse) {
-    if (erro.status === 401) {
+export function loginErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 401) {
       return 'E-mail ou senha incorretos.';
     }
-    if (erro.status === 0) {
+    if (error.status === 0) {
       return 'Não foi possível conectar ao servidor. Verifique a conexão.';
     }
   }
   return 'Não foi possível entrar. Tente novamente.';
 }
 
-export function saudacaoPara(hora: number): string {
-  if (hora < 12) {
-    return 'Bom dia.';
-  }
-  if (hora < 18) {
-    return 'Boa tarde.';
-  }
-  return 'Boa noite.';
-}
-
 @Component({
   selector: 'app-login',
   imports: [FormField],
   templateUrl: './login.html',
-  host: { '(document:keydown)': 'aoTeclar($event)' },
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly caixa = 'Caixa 1';
-  protected readonly saudacao = saudacaoPara(new Date().getHours());
-  protected readonly tamanhoPin = TAMANHO_PIN;
-  protected readonly teclasNumericas = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  protected readonly registerName = 'Caixa 1';
+  // Campanha de inauguração: troque estes textos quando ela terminar.
+  protected readonly campaign = {
+    title: 'Hoje começa a\u00a0nossa história.',
+    subtitle: 'Inauguração da loja e do novo ponto de venda.',
+  };
+  protected readonly pinLength = PIN_LENGTH;
+  protected readonly digitKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
   // Provisório: a lista virá da API do backend quando a gestão de equipe existir.
-  protected readonly operadores = ['Marina Souza', 'Júlia Prado', 'Caio Lima'];
+  protected readonly operators = ['Marina Souza', 'Júlia Prado', 'Caio Lima'];
 
-  protected readonly aba = signal<AbaLogin>('pin');
+  protected readonly activeTab = signal<LoginTab>('pin');
   protected readonly pin = signal('');
-  protected readonly pinCompleto = computed(() => this.pin().length === TAMANHO_PIN);
-  protected readonly posicoesPin = Array.from({ length: TAMANHO_PIN }, (_, i) => i);
+  protected readonly pinComplete = computed(() => this.pin().length === PIN_LENGTH);
+  protected readonly pinPositions = Array.from({ length: PIN_LENGTH }, (_, i) => i);
 
-  protected readonly pinForm = form(signal({ operador: this.operadores[0] }), (campo) => {
-    required(campo.operador, { message: 'Escolha quem vai operar.' });
+  protected readonly pinForm = form(signal({ operator: this.operators[0] }), (field) => {
+    required(field.operator, { message: 'Escolha quem vai operar.' });
   });
 
-  private readonly credenciais = signal({ email: '', senha: '' });
-  protected readonly enviando = signal(false);
-  protected readonly erroLogin = signal('');
+  private readonly credentials = signal({ email: '', password: '' });
+  protected readonly submitting = signal(false);
+  protected readonly loginError = signal('');
 
-  protected readonly credenciaisForm = form(this.credenciais, (campo) => {
-    required(campo.email, { message: 'Informe o e-mail.' });
-    email(campo.email, { message: 'Informe um e-mail válido.' });
-    maxLength(campo.email, 100, { message: 'O e-mail deve ter até 100 caracteres.' });
-    required(campo.senha, { message: 'Informe a senha.' });
-    maxLength(campo.senha, 72, { message: 'A senha deve ter até 72 caracteres.' });
+  protected readonly credentialsForm = form(this.credentials, (field) => {
+    required(field.email, { message: 'Informe o e-mail.' });
+    email(field.email, { message: 'Informe um e-mail válido.' });
+    maxLength(field.email, 100, { message: 'O e-mail deve ter até 100 caracteres.' });
+    required(field.password, { message: 'Informe a senha.' });
+    maxLength(field.password, 72, { message: 'A senha deve ter até 72 caracteres.' });
   });
 
-  protected selecionarAba(aba: AbaLogin): void {
-    this.aba.set(aba);
-    this.erroLogin.set('');
+  protected selectTab(tab: LoginTab): void {
+    this.activeTab.set(tab);
+    this.loginError.set('');
   }
 
-  protected digitar(digito: string): void {
-    if (this.pin().length < TAMANHO_PIN) {
-      this.pin.update((atual) => atual + digito);
+  protected enterDigit(digit: string): void {
+    if (this.pin().length < PIN_LENGTH) {
+      this.pin.update((current) => current + digit);
     }
   }
 
-  protected apagar(): void {
-    this.pin.update((atual) => atual.slice(0, -1));
+  protected deleteDigit(): void {
+    this.pin.update((current) => current.slice(0, -1));
   }
 
-  protected limpar(): void {
+  protected clearPin(): void {
     this.pin.set('');
   }
 
-  protected entrarComPin(evento: Event): void {
-    evento.preventDefault();
-    if (!this.pinCompleto()) {
+  protected submitPin(event: Event): void {
+    event.preventDefault();
+    if (!this.pinComplete()) {
       return;
     }
     // O backend ainda não tem login por PIN. O PIN nunca é registrado em log.
   }
 
-  protected entrarComCredenciais(evento: Event): void {
-    evento.preventDefault();
-    if (this.enviando()) {
+  protected submitCredentials(event: Event): void {
+    event.preventDefault();
+    if (this.submitting()) {
       return;
     }
-    submit(this.credenciaisForm, async () => {
-      this.enviando.set(true);
-      this.erroLogin.set('');
-      const { email, senha } = this.credenciais();
+    submit(this.credentialsForm, async () => {
+      this.submitting.set(true);
+      this.loginError.set('');
+      const { email, password } = this.credentials();
       try {
-        await firstValueFrom(this.auth.login({ email, password: senha }));
+        await firstValueFrom(this.auth.login({ email, password }));
         await this.router.navigateByUrl('/vender');
-      } catch (erro) {
-        this.erroLogin.set(mensagemDeErroDeLogin(erro));
+      } catch (error) {
+        this.loginError.set(loginErrorMessage(error));
         // Limpa a senha sem marcar o campo como tocado, para não mostrar "Informe a senha" junto do erro
-        this.credenciaisForm.senha().reset('');
+        this.credentialsForm.password().reset('');
       } finally {
-        this.enviando.set(false);
+        this.submitting.set(false);
       }
     });
   }
 
-  protected aoTeclar(evento: KeyboardEvent): void {
-    if (this.aba() !== 'pin' || evento.ctrlKey || evento.metaKey || evento.altKey) {
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.activeTab() !== 'pin' || event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
-    const alvo = evento.target;
-    if (alvo instanceof HTMLInputElement || alvo instanceof HTMLTextAreaElement) {
+    const target = event.target;
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
       return;
     }
-    if (/^[0-9]$/.test(evento.key)) {
-      this.digitar(evento.key);
-    } else if (evento.key === 'Backspace') {
-      this.apagar();
-    } else if (evento.key === 'Escape') {
-      this.limpar();
+    if (/^[0-9]$/.test(event.key)) {
+      this.enterDigit(event.key);
+    } else if (event.key === 'Backspace') {
+      this.deleteDigit();
+    } else if (event.key === 'Escape') {
+      this.clearPin();
     }
   }
 }

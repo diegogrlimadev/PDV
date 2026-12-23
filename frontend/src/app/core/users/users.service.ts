@@ -39,15 +39,15 @@ export class UsersService {
   private readonly auth = inject(AuthService);
 
   list(): Observable<UserSummary[]> {
-    return this.comSessao(this.http.get<UserSummary[]>(USERS_URL));
+    return this.withSession(this.http.get<UserSummary[]>(USERS_URL));
   }
 
   invite(request: InviteUserRequest): Observable<InvitationResponse> {
-    return this.comSessao(this.http.post<InvitationResponse>(USERS_URL, request));
+    return this.withSession(this.http.post<InvitationResponse>(USERS_URL, request));
   }
 
   resendInvitation(userId: string): Observable<InvitationResponse> {
-    return this.comSessao(
+    return this.withSession(
       this.http.post<InvitationResponse>(`${USERS_URL}/${userId}/invitations`, null),
     );
   }
@@ -58,11 +58,11 @@ export class UsersService {
   }
 
   /** O access token dura pouco: num 401, renova a sessão e repete a chamada uma vez. */
-  private comSessao<T>(chamada: Observable<T>): Observable<T> {
-    return chamada.pipe(
+  private withSession<T>(request: Observable<T>): Observable<T> {
+    return request.pipe(
       catchError((error: unknown) =>
         error instanceof HttpErrorResponse && error.status === 401
-          ? this.auth.refresh().pipe(switchMap(() => chamada))
+          ? this.auth.refresh().pipe(switchMap(() => request))
           : throwError(() => error),
       ),
     );

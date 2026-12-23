@@ -2,23 +2,28 @@
 @import '@fontsource-variable/figtree/wght.css';
 @import 'tailwindcss';
 
+/* Painel bem mais largo que alto, como em monitor ultrawide (exige um pai com container-type: size). */
+@custom-variant panoramic (@container (min-aspect-ratio: 3/2));
+
 /* Design system do PDV: preto e branco, peça em destaque sobre cinza-claro. */
 @theme {
-  --color-preto: #111111;
-  --color-fundo: #0b0b0b;
-  --color-branco: #ffffff;
-  --color-vitrine: #ebebe9;
-  --color-painel: #f5f5f3;
-  --color-apoio: #5f5f5c;
-  --color-atencao: #8a5200;
-  --color-erro: #b3261e;
+  --color-ink: #111111;
+  --color-backdrop: #0b0b0b;
+  --color-white: #ffffff;
+  --color-showcase: #ebebe9;
+  --color-studio: #3a3835;
+  --color-studio-light: #8d8984;
+  --color-panel: #f5f5f3;
+  --color-muted: #5f5f5c;
+  --color-warning: #8a5200;
+  --color-error: #b3261e;
 
   --font-display: 'Montserrat Variable', 'Arial Black', sans-serif;
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
 
-  --animate-aparecer: aparecer 0.8s ease-out both;
+  --animate-appear: appear 0.8s ease-out both;
 
-  @keyframes aparecer {
+  @keyframes appear {
     from {
       opacity: 0;
       transform: translateY(14px);
@@ -33,14 +38,15 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    font-size: 15px;
-    color: var(--color-preto);
-    background: var(--color-branco);
+    /* 15px até 1440x900; acima disso a interface cresce junto com a tela (Full HD, 4K). */
+    font-size: max(15px, min(1.0417vw, 1.6667vh));
+    color: var(--color-ink);
+    background: var(--color-white);
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-preto);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 

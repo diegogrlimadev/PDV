@@ -1,0 +1,78 @@
+<main class="grid min-h-dvh place-items-center bg-panel px-6 py-10">
+  <section class="w-full max-w-sm rounded-xs bg-white p-8">
+    <h1 class="font-display text-xl font-extrabold uppercase">Criar acesso</h1>
+
+    @if (completed()) {
+      <p class="mt-4 text-sm" role="status">Senha definida. Você já pode entrar.</p>
+      <a
+        routerLink="/login"
+        class="mt-6 grid min-h-12 place-items-center rounded-xs bg-ink px-4 text-xs font-bold tracking-wide text-white uppercase"
+      >
+        Ir para o login
+      </a>
+    } @else if (!token) {
+      <p class="mt-4 text-sm text-error" role="alert">
+        Link incompleto. Peça um novo link ao administrador.
+      </p>
+    } @else {
+      <form class="mt-5" novalidate (submit)="submitForm($event)">
+        <label for="password" class="block text-xs font-semibold">Senha</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="new-password"
+          class="mt-1 min-h-11 w-full rounded-xs border border-ink/40 px-3 text-sm"
+          [formField]="invitationForm.password"
+        />
+        @if (invitationForm.password().touched() && invitationForm.password().errors().length) {
+          <p class="mt-1 text-xs text-error" role="alert">
+            {{ invitationForm.password().errors()[0].message }}
+          </p>
+        }
+
+        <label for="confirmation" class="mt-4 block text-xs font-semibold">Repita a senha</label>
+        <input
+          id="confirmation"
+          type="password"
+          autocomplete="new-password"
+          class="mt-1 min-h-11 w-full rounded-xs border border-ink/40 px-3 text-sm"
+          [formField]="invitationForm.confirmation"
+        />
+        @if (
+          invitationForm.confirmation().touched() && invitationForm.confirmation().errors().length
+        ) {
+          <p class="mt-1 text-xs text-error" role="alert">
+            {{ invitationForm.confirmation().errors()[0].message }}
+          </p>
+        }
+
+        <label for="pin" class="mt-4 block text-xs font-semibold">PIN do caixa (opcional)</label>
+        <input
+          id="pin"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          class="mt-1 min-h-11 w-full rounded-xs border border-ink/40 px-3 text-sm"
+          [formField]="invitationForm.pin"
+        />
+        @if (invitationForm.pin().touched() && invitationForm.pin().errors().length) {
+          <p class="mt-1 text-xs text-error" role="alert">
+            {{ invitationForm.pin().errors()[0].message }}
+          </p>
+        }
+
+        @if (error()) {
+          <p class="mt-4 text-sm text-error" role="alert">{{ error() }}</p>
+        }
+
+        <button
+          type="submit"
+          class="mt-6 min-h-12 w-full rounded-xs bg-ink px-4 text-xs font-bold tracking-wide text-white uppercase disabled:bg-showcase disabled:text-muted"
+          [disabled]="submitting()"
+        >
+          {{ submitting() ? 'Salvando…' : 'Salvar senha' }}
+        </button>
+      </form>
+    }
+  </section>
+</main>

@@ -1,143 +1,137 @@
 <main class="grid min-h-dvh md:grid-cols-[65fr_35fr]">
   <section
-    class="relative hidden overflow-hidden bg-fundo text-branco md:flex md:flex-col md:justify-between md:px-12 md:py-10 lg:px-16"
-    aria-labelledby="titulo-saudacao"
+    class="sticky top-0 hidden h-dvh overflow-hidden bg-[radial-gradient(circle_at_55%_30%,var(--color-studio-light),var(--color-studio)_75%)] text-white [container-type:size] md:block"
+    aria-labelledby="campaign-title"
   >
-    <div
-      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_45%,#2b2b2b_0%,#0b0b0b_62%)]"
-      aria-hidden="true"
-    ></div>
-
+    <!-- A foto acompanha a largura do painel, com os rostos inteiros em qualquer altura. No panorâmico ela segue a altura, para a roupa aparecer, e o texto fica ao lado. -->
     <img
-      src="images/moletom.webp"
+      src="images/couple.webp"
+      srcset="images/couple.webp 1132w, images/couple-2x.webp 2264w"
+      sizes="72vw"
       alt=""
-      width="1299"
-      height="1211"
+      width="1132"
+      height="1024"
       fetchpriority="high"
-      class="pointer-events-none absolute right-[-16%] bottom-[-8%] h-[96%] w-auto max-w-none mix-blend-lighten brightness-150 contrast-110 [mask-image:radial-gradient(ellipse_at_center,#000_46%,transparent_72%)] motion-safe:animate-aparecer"
+      class="pointer-events-none absolute top-[max(10cqh,calc(100cqh-100cqw))] left-1/2 h-[100cqw] w-auto max-w-none -translate-x-1/2 panoramic:top-auto panoramic:bottom-0 panoramic:right-[4cqw] panoramic:left-auto panoramic:h-[min(93cqh,51cqw)] panoramic:translate-x-0"
     />
-
     <div
-      class="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#0b0b0b_0%,#0b0b0bd9_30%,transparent_60%),linear-gradient(0deg,#0b0b0b_0%,transparent_28%)]"
+      class="pointer-events-none absolute inset-0 bg-linear-to-t from-backdrop from-4% via-backdrop/88 via-[min(24%,26cqw)] to-transparent to-[min(58%,62cqw)] panoramic:hidden"
       aria-hidden="true"
     ></div>
 
-    <p class="relative z-10 font-display text-sm font-extrabold tracking-[0.2em] uppercase">
+    <p
+      class="absolute top-8 left-8 font-display text-2xl font-extrabold tracking-tight lg:top-11 lg:left-14"
+    >
       BENNER
     </p>
 
-    <div class="relative z-10 max-w-md motion-safe:animate-aparecer">
-      <span class="mb-6 block h-0.5 w-12 bg-branco" aria-hidden="true"></span>
+    <div
+      class="absolute inset-x-8 bottom-8 motion-safe:animate-appear lg:inset-x-14 lg:bottom-14 panoramic:top-0 panoramic:bottom-0 panoramic:flex panoramic:flex-col panoramic:justify-center"
+    >
       <h1
-        id="titulo-saudacao"
-        class="font-display text-5xl leading-[1.04] font-extrabold uppercase lg:text-6xl"
+        id="campaign-title"
+        class="max-w-[12em] font-display text-[clamp(2rem,5.8cqw,4.5rem)] leading-[1.06] font-bold tracking-[-0.035em] text-balance"
       >
-        <span class="block">{{ saudacao }}</span>
-        <span class="block">Boas</span>
-        <span class="block">vendas.</span>
+        {{ campaign.title }}
       </h1>
-      <p class="mt-6 max-w-64 text-sm leading-snug text-branco/80">
-        {{ caixa }} fechado. Entre para abrir o turno.
-      </p>
+      <p class="mt-4 text-lg leading-snug text-white/80">{{ campaign.subtitle }}</p>
     </div>
-
-    <p class="relative z-10 text-xs text-branco/50">Ponto de venda</p>
   </section>
 
-  <section class="flex flex-col justify-center bg-branco px-6 py-10 sm:px-10 md:px-8 lg:px-12">
+  <section class="flex flex-col justify-center bg-white px-6 py-10 sm:px-10 md:px-8 lg:px-12">
     <div class="mx-auto w-full max-w-sm">
       <h2 class="font-display text-xl leading-tight font-extrabold uppercase">
-        Entrar no {{ caixa }}
+        Entrar no {{ registerName }}
       </h2>
 
       <div class="mt-5 grid grid-cols-2 gap-2" role="tablist" aria-label="Forma de entrada">
         <button
           type="button"
           role="tab"
-          id="aba-pin"
-          aria-controls="painel-pin"
-          [attr.aria-selected]="aba() === 'pin'"
-          class="min-h-11 rounded-xs border border-preto px-2 text-xs font-bold tracking-wide uppercase"
-          [class]="aba() === 'pin' ? 'bg-preto text-branco' : 'bg-branco text-preto'"
-          (click)="selecionarAba('pin')"
+          id="tab-pin"
+          aria-controls="panel-pin"
+          [attr.aria-selected]="activeTab() === 'pin'"
+          class="min-h-11 rounded-xs border border-ink px-2 text-xs font-bold tracking-wide uppercase"
+          [class]="activeTab() === 'pin' ? 'bg-ink text-white' : 'bg-white text-ink'"
+          (click)="selectTab('pin')"
         >
           PIN do caixa
         </button>
         <button
           type="button"
           role="tab"
-          id="aba-credenciais"
-          aria-controls="painel-credenciais"
-          [attr.aria-selected]="aba() === 'credenciais'"
-          class="min-h-11 rounded-xs border border-preto px-2 text-xs font-bold tracking-wide uppercase"
-          [class]="aba() === 'credenciais' ? 'bg-preto text-branco' : 'bg-branco text-preto'"
-          (click)="selecionarAba('credenciais')"
+          id="tab-credentials"
+          aria-controls="panel-credentials"
+          [attr.aria-selected]="activeTab() === 'credentials'"
+          class="min-h-11 rounded-xs border border-ink px-2 text-xs font-bold tracking-wide uppercase"
+          [class]="activeTab() === 'credentials' ? 'bg-ink text-white' : 'bg-white text-ink'"
+          (click)="selectTab('credentials')"
         >
           E-mail e senha
         </button>
       </div>
 
-      @if (aba() === 'pin') {
+      @if (activeTab() === 'pin') {
         <form
-          id="painel-pin"
+          id="panel-pin"
           role="tabpanel"
-          aria-labelledby="aba-pin"
-          class="mt-5 motion-safe:animate-aparecer"
-          (submit)="entrarComPin($event)"
+          aria-labelledby="tab-pin"
+          class="mt-5 motion-safe:animate-appear"
+          (submit)="submitPin($event)"
         >
-          <label for="operador" class="block text-xs font-semibold">Quem vai operar</label>
+          <label for="operator" class="block text-xs font-semibold">Quem vai operar</label>
           <select
-            id="operador"
-            class="mt-1 min-h-11 w-full rounded-xs border border-preto/40 bg-branco px-3 text-sm transition-colors hover:border-preto focus:border-preto"
-            [formField]="pinForm.operador"
+            id="operator"
+            class="mt-1 min-h-11 w-full rounded-xs border border-ink/40 bg-white px-3 text-sm transition-colors hover:border-ink focus:border-ink"
+            [formField]="pinForm.operator"
           >
-            @for (nome of operadores; track nome) {
-              <option [value]="nome">{{ nome }}</option>
+            @for (name of operators; track name) {
+              <option [value]="name">{{ name }}</option>
             }
           </select>
 
           <div
             class="my-6 flex justify-center gap-3"
             role="img"
-            [attr.aria-label]="pin().length + ' de ' + tamanhoPin + ' dígitos digitados'"
+            [attr.aria-label]="pin().length + ' de ' + pinLength + ' dígitos digitados'"
           >
-            @for (posicao of posicoesPin; track posicao) {
+            @for (position of pinPositions; track position) {
               <span
-                class="size-3 rounded-full border border-preto transition duration-150"
-                [class.bg-preto]="posicao < pin().length"
-                [class.scale-125]="posicao < pin().length"
+                class="size-3 rounded-full border border-ink transition duration-150"
+                [class.bg-ink]="position < pin().length"
+                [class.scale-125]="position < pin().length"
               ></span>
             }
           </div>
 
           <div class="grid grid-cols-3 gap-2">
-            @for (tecla of teclasNumericas; track tecla) {
+            @for (key of digitKeys; track key) {
               <button
                 type="button"
-                class="min-h-12 rounded-xs border border-preto bg-branco text-xl font-semibold transition duration-100 hover:bg-painel active:scale-95 active:bg-preto active:text-branco"
-                (click)="digitar(tecla)"
+                class="min-h-12 rounded-xs border border-ink bg-white text-xl font-semibold transition duration-100 hover:bg-panel active:scale-95 active:bg-ink active:text-white"
+                (click)="enterDigit(key)"
               >
-                {{ tecla }}
+                {{ key }}
               </button>
             }
             <button
               type="button"
-              class="min-h-12 rounded-xs border border-preto bg-branco text-xs font-bold tracking-wide uppercase transition duration-100 hover:bg-painel active:scale-95 active:bg-preto active:text-branco"
-              (click)="limpar()"
+              class="min-h-12 rounded-xs border border-ink bg-white text-xs font-bold tracking-wide uppercase transition duration-100 hover:bg-panel active:scale-95 active:bg-ink active:text-white"
+              (click)="clearPin()"
             >
               Limpar
             </button>
             <button
               type="button"
-              class="min-h-12 rounded-xs border border-preto bg-branco text-xl font-semibold transition duration-100 hover:bg-painel active:scale-95 active:bg-preto active:text-branco"
-              (click)="digitar('0')"
+              class="min-h-12 rounded-xs border border-ink bg-white text-xl font-semibold transition duration-100 hover:bg-panel active:scale-95 active:bg-ink active:text-white"
+              (click)="enterDigit('0')"
             >
               0
             </button>
             <button
               type="button"
-              class="min-h-12 rounded-xs border border-preto bg-branco text-xs font-bold tracking-wide uppercase transition duration-100 hover:bg-painel active:scale-95 active:bg-preto active:text-branco"
-              (click)="apagar()"
+              class="min-h-12 rounded-xs border border-ink bg-white text-xs font-bold tracking-wide uppercase transition duration-100 hover:bg-panel active:scale-95 active:bg-ink active:text-white"
+              (click)="deleteDigit()"
             >
               Apagar
             </button>
@@ -146,63 +140,63 @@
           <button
             type="submit"
             class="mt-4 min-h-12 w-full rounded-xs px-4 text-xs font-bold tracking-wide uppercase transition-colors duration-150"
-            [class]="pinCompleto() ? 'bg-preto text-branco' : 'bg-vitrine text-apoio'"
-            [disabled]="!pinCompleto()"
+            [class]="pinComplete() ? 'bg-ink text-white' : 'bg-showcase text-muted'"
+            [disabled]="!pinComplete()"
           >
-            @if (pinCompleto()) {
+            @if (pinComplete()) {
               Entrar
             } @else {
-              Digite os {{ tamanhoPin }} números do PIN
+              Digite os {{ pinLength }} números do PIN
             }
           </button>
         </form>
       } @else {
         <form
-          id="painel-credenciais"
+          id="panel-credentials"
           role="tabpanel"
-          aria-labelledby="aba-credenciais"
-          class="mt-5 motion-safe:animate-aparecer"
+          aria-labelledby="tab-credentials"
+          class="mt-5 motion-safe:animate-appear"
           novalidate
-          (submit)="entrarComCredenciais($event)"
+          (submit)="submitCredentials($event)"
         >
           <label for="email" class="block text-xs font-semibold">E-mail</label>
           <input
             id="email"
             type="email"
             autocomplete="username"
-            class="mt-1 min-h-11 w-full rounded-xs border border-preto/40 bg-branco px-3 text-sm transition-colors hover:border-preto focus:border-preto"
-            [formField]="credenciaisForm.email"
+            class="mt-1 min-h-11 w-full rounded-xs border border-ink/40 bg-white px-3 text-sm transition-colors hover:border-ink focus:border-ink"
+            [formField]="credentialsForm.email"
           />
-          @if (credenciaisForm.email().touched() && credenciaisForm.email().errors().length) {
-            <p class="mt-1 text-xs text-erro" role="alert">
-              {{ credenciaisForm.email().errors()[0].message }}
+          @if (credentialsForm.email().touched() && credentialsForm.email().errors().length) {
+            <p class="mt-1 text-xs text-error" role="alert">
+              {{ credentialsForm.email().errors()[0].message }}
             </p>
           }
 
-          <label for="senha" class="mt-4 block text-xs font-semibold">Senha</label>
+          <label for="password" class="mt-4 block text-xs font-semibold">Senha</label>
           <input
-            id="senha"
+            id="password"
             type="password"
             autocomplete="current-password"
-            class="mt-1 min-h-11 w-full rounded-xs border border-preto/40 bg-branco px-3 text-sm transition-colors hover:border-preto focus:border-preto"
-            [formField]="credenciaisForm.senha"
+            class="mt-1 min-h-11 w-full rounded-xs border border-ink/40 bg-white px-3 text-sm transition-colors hover:border-ink focus:border-ink"
+            [formField]="credentialsForm.password"
           />
-          @if (credenciaisForm.senha().touched() && credenciaisForm.senha().errors().length) {
-            <p class="mt-1 text-xs text-erro" role="alert">
-              {{ credenciaisForm.senha().errors()[0].message }}
+          @if (credentialsForm.password().touched() && credentialsForm.password().errors().length) {
+            <p class="mt-1 text-xs text-error" role="alert">
+              {{ credentialsForm.password().errors()[0].message }}
             </p>
           }
 
-          @if (erroLogin()) {
-            <p class="mt-4 text-sm text-erro" role="alert">{{ erroLogin() }}</p>
+          @if (loginError()) {
+            <p class="mt-4 text-sm text-error" role="alert">{{ loginError() }}</p>
           }
 
           <button
             type="submit"
-            class="mt-6 min-h-12 w-full rounded-xs bg-preto px-4 text-xs font-bold tracking-wide text-branco uppercase disabled:bg-vitrine disabled:text-apoio"
-            [disabled]="enviando()"
+            class="mt-6 min-h-12 w-full rounded-xs bg-ink px-4 text-xs font-bold tracking-wide text-white uppercase disabled:bg-showcase disabled:text-muted"
+            [disabled]="submitting()"
           >
-            {{ enviando() ? 'Entrando…' : 'Entrar' }}
+            {{ submitting() ? 'Entrando…' : 'Entrar' }}
           </button>
         </form>
       }
