@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -16,14 +17,18 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.github.diegogrlimadev.app.features.auth.security.JwtAuthenticationFilter;
 import com.github.diegogrlimadev.app.features.auth.services.TokenService;
+import com.github.diegogrlimadev.app.features.users.repositories.UserRepository;
 
 import jakarta.servlet.DispatcherType;
 
 @Configuration
+// Habilita o @PreAuthorize nos controllers
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, TokenService tokenService) throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http, TokenService tokenService, UserRepository userRepository) throws Exception {
         return http
                 // Aplica no Security as regras definidas na CorsConfig
                 .cors(Customizer.withDefaults())
@@ -44,7 +49,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout").permitAll()
                         .anyRequest().authenticated())
-                .addFilterBefore(new JwtAuthenticationFilter(tokenService),
+                .addFilterBefore(new JwtAuthenticationFilter(tokenService, userRepository),
                         UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

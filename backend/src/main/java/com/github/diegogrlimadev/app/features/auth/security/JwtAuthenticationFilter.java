@@ -15,6 +15,8 @@ import org.springframework.web.util.WebUtils;
 import com.github.diegogrlimadev.app.features.auth.dtos.AuthenticatedUser;
 import com.github.diegogrlimadev.app.features.auth.services.TokenService;
 import com.github.diegogrlimadev.app.features.users.models.Permission;
+import com.github.diegogrlimadev.app.features.users.models.User;
+import com.github.diegogrlimadev.app.features.users.repositories.UserRepository;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -27,8 +29,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final TokenService tokenService;
 
-    public JwtAuthenticationFilter(TokenService tokenService) {
+    private final UserRepository userRepository;
+
+    public JwtAuthenticationFilter(TokenService tokenService, UserRepository userRepository) {
         this.tokenService = tokenService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -36,7 +41,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         Cookie cookie = WebUtils.getCookie(request, AuthCookies.ACCESS_TOKEN);
         if (cookie != null) {
-            tokenService.verifyAccessToken(cookie.getValue()).ifPresent(this::authenticate);
+            // Perfil e situação vêm do banco: desativar ou mudar o perfil vale na hora
+            tokenService.verifyAccessToken(cookie.getValue())
+                    .flatMap(token -> userRepository.findById(token.id()))
+                    .filter(User::isActive)
+                    .ifPresent(user -> authenticate(new AuthenticatedUser(user.getId(), user.getRole())));
         }
         chain.doFilter(request, response);
     }
