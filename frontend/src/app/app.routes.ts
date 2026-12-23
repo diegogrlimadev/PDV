@@ -12,5 +12,15 @@ export const routes: Routes = [
     title: 'Vender',
     loadComponent: () => import('./pages/vender/vender').then((m) => m.Vender),
   },
+  {
+    path: 'convite',
+    title: 'Criar acesso',
+    loadComponent: () => import('./pages/convite/convite').then((m) => m.Convite),
+  },
+  {
+    path: 'equipe',
+    title: 'Equipe',
+    loadComponent: () => import('./pages/equipe/equipe').then((m) => m.Equipe),
+  },
   { path: '**', redirectTo: 'login' },
 ];
